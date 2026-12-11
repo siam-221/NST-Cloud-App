@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f3ee">
+  <meta name="description" content="NST Cloud — your personal Telegram-powered file space.">
+  <title>{{ app_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body data-csrf="{{ csrf_token }}">
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true"><img src="{{ url_for('static', filename='img/nst-monogram.png') }}" alt=""></div>
+        <div>
+          <div class="brand-name">NST <span>Cloud</span></div>
+          <div class="brand-caption">Your files. Your space.</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="headerSearch" aria-label="Search" title="Search">
+          <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.2 4.2"/></svg>
+        </button>
+        <button class="icon-button" id="headerSync" aria-label="Sync" title="Sync Telegram">
+          <svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M4.8 10a7.5 7.5 0 0 1 12.7-4L20 7M4 17v-5h5"/><path d="M19.2 14a7.5 7.5 0 0 1-12.7 4L4 17"/></svg>
+        </button>
+        <button class="icon-button" id="headerSettings" aria-label="Telegram API settings" title="Telegram API settings">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2-.1-2.9 1.7-.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2V15l.2-.1a1.7 1.7 0 0 0 1-1.5l.1-.2-1.7-2.9.2-.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2.1 2.9-1.7.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2z" transform="translate(-1 -1) scale(1.08)"/></svg>
+        </button>
+        <button class="avatar-button" id="profileButton" aria-label="Account menu">
+          <span id="avatarInitial">T</span><img id="avatarImage" alt="Telegram profile" hidden>
+          <i class="online-dot"></i>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- HOME -->
+      <section class="page active" id="page-home" data-page="home">
+        <div class="greeting-row">
+          <div>
+            <p class="eyebrow" id="greeting">Good afternoon</p>
+            <h1 id="homeName">Your cloud, <span>connected.</span></h1>
+          </div>
+          <div class="account-chip" id="accountChip"><span class="status-dot"></span><span id="accountShort">Telegram not connected</span></div>
+        </div>
+
+        <button class="search-bar" id="homeSearch" type="button">
+          <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.2 4.2"/></svg>
+          <span>Search files, folders</span>
+          <kbd>⌘ K</kbd>
+        </button>
+
+        <section class="telegram-hero">
+          <div class="hero-topline">
+            <div class="telegram-brand-icon"><svg viewBox="0 0 24 24"><path d="m21 4-3.2 16c-.2 1.1-.8 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.9 8.9-8c.4-.4-.1-.6-.6-.2L6 13.8l-4.6-1.4c-1-.3-1-1 .2-1.5L19.5 4c.9-.3 1.7.2 1.5 0Z"/></svg></div>
+            <div class="hero-labels"><strong>NST Cloud Storage</strong><span>Powered by Telegram Saved Messages</span></div>
+            <span class="connected-pill" id="connectedPill"><i></i> Connected</span>
+          </div>
+          <div class="hero-count-row">
+            <div class="hero-number"><strong id="heroFiles">0</strong><span>files</span></div>
+            <div class="hero-folder-count"><strong id="heroFolders">0</strong><span>folders</span></div>
+          </div>
+          <div class="hero-bottomline">
+            <span id="heroUsed">0 B used by NST Cloud</span>
+            <span id="heroStoragePercent">Personal cloud</span>
+          </div>
+          <div class="hero-progress"><span id="heroProgress" style="width:0%"></span></div>
+          <div class="hero-actions">
+            <button class="hero-action" id="heroUpload"><span class="action-icon">↑</span><span>Upload</span></button>
+            <button class="hero-action" id="heroFolder"><span class="action-icon">＋</span><span>Folder</span></button>
+            <button class="hero-action" id="heroSync"><span class="action-icon">⟳</span><span>Sync</span></button>
+          </div>
+        </section>
+
+        <div class="section-heading">
+          <div><h2>Folders <span class="muted-count" id="folderCount">0</span></h2><p>Your organized space</p></div>
+          <button class="text-button" id="seeAllFolders">See all <span>→</span></button>
+        </div>
+        <div class="folder-grid" id="homeFolderGrid">
+          <button class="new-folder-card" id="homeNewFolder"><span class="plus-circle">＋</span><span>New folder</span></button>
+        </div>
+
+        <div class="vault-banner">
+          <div class="vault-icon"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></div>
+          <div class="vault-copy"><strong>Private by account</strong><span>Only your connected Telegram account can access these files.</span></div>
+          <span class="vault-arrow">↗</span>
+        </div>
+
+        <div class="section-heading recent-heading">
+          <div><h2>Recent files</h2><p>Recently added to your cloud</p></div>
+          <button class="text-button" id="seeAllFiles">View all <span>→</span></button>
+        </div>
+        <div class="file-list compact-list" id="recentFiles"></div>
+      </section>
+
+      <!-- FILES -->
+      <section class="page" id="page-files" data-page="files">
+        <div class="page-title-row">
+          <div><p class="eyebrow">Your library</p><h1 id="filesTitle">My files</h1></div>
+          <div class="page-title-actions">
+            <button class="icon-button" id="toggleLayout" aria-label="Toggle layout" title="Toggle layout"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+            <button class="icon-button" id="fileSearchButton" aria-label="Search files"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.2 4.2"/></svg></button>
+          </div>
+        </div>
+        <div class="files-toolbar">
+          <button class="primary-pill" id="filesUpload"><svg viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg>Upload</button>
+          <button class="secondary-pill" id="filesNewFolder"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10v6m-3-3h6"/></svg>New folder</button>
+        </div>
+        <nav class="breadcrumbs" id="breadcrumbs" aria-label="Folder path"></nav>
+        <div class="files-summary"><strong id="filesSummaryTitle">Folders</strong><span id="filesSummaryCount">0 items</span></div>
+        <div class="folder-grid files-folder-grid" id="filesFolderGrid"></div>
+        <div class="files-summary file-section-title"><strong>Files</strong><span id="fileItemsCount">0 items</span></div>
+        <div class="file-list" id="allFiles"></div>
+        <div class="empty-state" id="filesEmpty" hidden>
+          <div class="empty-art">✦</div><strong>This folder is empty</strong><span>Upload a file or create a folder to get started.</span>
+          <button class="primary-pill" id="emptyUpload">Upload files</button>
+        </div>
+      </section>
+
+      <!-- CLOUD -->
+      <section class="page" id="page-cloud" data-page="cloud">
+        <div class="cloud-page-head"><p class="eyebrow">Your personal space</p><h1>NST Cloud</h1><p class="subhead" id="cloudAccountLabel">Stored in your Saved Messages</p></div>
+        <div class="cloud-stats-grid">
+          <div class="mini-stat-card"><span class="mini-stat-icon blue">↗</span><span>Files stored</span><strong id="cloudFiles">0</strong></div>
+          <div class="mini-stat-card"><span class="mini-stat-icon green">▰</span><span>Folders</span><strong id="cloudFolders">0</strong></div>
+          <div class="mini-stat-card"><span class="mini-stat-icon orange">◷</span><span>App-managed storage</span><strong id="cloudUsed">0 B</strong></div>
+        </div>
+        <div class="black-info-card">
+          <div class="black-info-icon"><svg viewBox="0 0 24 24"><path d="m21 4-3.2 16c-.2 1.1-.8 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.9 8.9-8c.4-.4-.1-.6-.6-.2L6 13.8l-4.6-1.4c-1-.3-1-1 .2-1.5L19.5 4c.9-.3 1.7.2 1.5 0Z"/></svg></div>
+          <div><strong>Saved Messages storage</strong><span>Files are uploaded to the Saved Messages chat of this Telegram account.</span></div>
+        </div>
+        <div class="section-heading"><div><h2>Sync & recovery</h2><p>Rebuild this device's local index from Telegram</p></div></div>
+        <div class="sync-card"><div class="sync-icon">⟳</div><div class="sync-copy"><strong>Recover cloud index</strong><span>Scan NST Cloud markers to restore folders and file details if your local database is missing.</span></div><button class="round-arrow" id="cloudSync">→</button></div>
+        <p class="fine-print">NST Cloud tracks only files and folders created by this app. It does not show every unrelated item in Saved Messages.</p>
+      </section>
+
+      <!-- SEARCH -->
+      <section class="page" id="page-search" data-page="search">
+        <div class="cloud-page-head"><p class="eyebrow">Find something</p><h1>Search</h1><p class="subhead">Search across your files and folders</p></div>
+        <label class="search-input-wrap"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.2 4.2"/></svg><input type="search" id="globalSearchInput" placeholder="Search by file or folder name" autocomplete="off"><kbd>ESC</kbd></label>
+        <div class="search-results-label" id="searchResultsLabel">Start typing to search</div>
+        <div class="folder-grid" id="searchFolders"></div>
+        <div class="file-list" id="searchFiles"></div>
+        <div class="empty-state" id="searchEmpty" hidden><div class="empty-art">⌕</div><strong>No matches found</strong><span>Try a different name or keyword.</span></div>
+      </section>
+
+      <!-- TOOLS -->
+      <section class="page" id="page-tools" data-page="tools">
+        <div class="cloud-page-head"><p class="eyebrow">Manage your files</p><h1>Tools</h1><p class="subhead">Free up space and manage your cloud</p></div>
+        <div class="storage-analyzer-card">
+          <div class="analyzer-top"><div class="analyzer-symbol">◌</div><div class="analyzer-copy"><strong>Storage analyzer</strong><span>See what’s using space</span></div><button class="analyzer-arrow" id="analyzerRefresh">→</button></div>
+          <div class="analyzer-amount"><strong id="toolsUsed">0 B</strong><span>used by NST Cloud</span><b id="toolsFileCount">0 files</b></div>
+          <div class="analyzer-progress"><span id="toolsProgress"></span></div>
+          <p class="analyzer-note">Telegram does not expose a total account quota here. This is the measured size of files managed by NST Cloud.</p>
+        </div>
+        <h2 class="tools-section-title">Clean up</h2>
+        <div class="tool-card-list">
+          <button class="tool-row" id="largestTool"><span class="tool-icon">▣</span><span><strong>Large files</strong><small>Largest files first</small></span><i>›</i></button>
+          <button class="tool-row" id="duplicatesTool"><span class="tool-icon">▢</span><span><strong>Duplicates</strong><small>Files with identical content hash</small></span><i>›</i></button>
+          <button class="tool-row" id="trashTool"><span class="tool-icon">▤</span><span><strong>Recycle bin</strong><small>Restore or permanently delete</small></span><i>›</i></button>
+        </div>
+        <h2 class="tools-section-title">Files</h2>
+        <div class="tool-card-list">
+          <button class="tool-row" id="downloadsTool"><span class="tool-icon">↓</span><span><strong>Downloads</strong><small>Files downloaded from Telegram by this app are temporary</small></span><i>›</i></button>
+          <button class="tool-row" id="syncTool"><span class="tool-icon">⟳</span><span><strong>Sync & recovery</strong><small>Rebuild the local index from Telegram</small></span><i>›</i></button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item selected" data-nav="home"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><b>Home</b></button>
+      <button class="nav-item" data-nav="files"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><b>Files</b></button>
+      <button class="nav-item nav-telegram" data-nav="cloud" aria-label="Telegram Cloud"><span class="nav-icon"><svg viewBox="0 0 24 24"><path d="m21 4-3.2 16c-.2 1.1-.8 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-4.9 8.9-8c.4-.4-.1-.6-.6-.2L6 13.8l-4.6-1.4c-1-.3-1-1 .2-1.5L19.5 4c.9-.3 1.7.2 1.5 0Z"/></svg></span><b>Cloud</b><i></i></button>
+      <button class="nav-item" data-nav="search"><span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.2 4.2"/></svg></span><b>Search</b></button>
+      <button class="nav-item" data-nav="tools"><span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><b>Tools</b></button>
+    </nav>
+  </div>
+
+  <!-- Login modal -->
+  <div class="modal-backdrop" id="loginModal" hidden>
+    <div class="modal-card login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <div class="login-logo"><img src="{{ url_for('static', filename='img/nst-monogram.png') }}" alt="NST Cloud"></div>
+      <p class="eyebrow">Secure account connection</p><h2 id="loginTitle">Connect Telegram</h2>
+      <p class="modal-description">Sign in to your own Telegram account. Your code and 2-step password are entered only in this local app.</p>
+      <a class="api-help-link" href="https://my.telegram.org" target="_blank" rel="noopener noreferrer">Get Telegram API ID &amp; API Hash <span>↗</span></a>
+      <p class="api-help-note">Create your API credentials once. NST Cloud stores them encrypted in this phone’s private app storage.</p>
+      <button class="plain-button api-settings-inline" id="apiSettingsButton" type="button">Set or update API credentials</button>
+      <div id="loginStepPhone">
+        <label class="field-label" for="phoneInput">Telegram phone number</label>
+        <input class="text-field" id="phoneInput" type="tel" placeholder="+8801XXXXXXXXX" autocomplete="tel">
+        <button class="wide-primary" id="sendCodeButton">Send login code <span>→</span></button>
+      </div>
+      <div id="loginStepCode" hidden>
+        <label class="field-label" for="codeInput">Telegram login code</label>
+        <input class="text-field" id="codeInput" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter the code">
+        <div class="field-hint">Check the Telegram app or the delivery method Telegram shows for your account.</div>
+        <div id="passwordField" hidden><label class="field-label" for="passwordInput">2-Step Verification password</label><input class="text-field" id="passwordInput" type="password" autocomplete="current-password" placeholder="Your Telegram password"></div>
+        <button class="wide-primary" id="verifyCodeButton">Verify & continue <span>→</span></button>
+        <button class="plain-button" id="backToPhone">Use another phone number</button>
+      </div>
+      <div class="modal-message" id="loginMessage" role="status"></div>
+      <p class="security-note"><span>●</span> Never share your Telegram code or 2FA password with anyone.</p>
+    </div>
+  </div>
+
+  <!-- Generic modal -->
+  <div class="modal-backdrop" id="actionModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+      <button class="modal-close" data-close-modal aria-label="Close">×</button>
+      <p class="eyebrow" id="actionModalEyebrow">NST Cloud</p><h2 id="actionModalTitle">Create folder</h2>
+      <div id="actionModalBody"></div>
+      <div class="modal-actions" id="actionModalActions"></div>
+    </div>
+  </div>
+
+  <!-- Preview modal -->
+  <div class="modal-backdrop preview-backdrop" id="previewModal" hidden>
+    <div class="preview-card" role="dialog" aria-modal="true" aria-label="File preview">
+      <div class="preview-header"><div><strong id="previewName">File preview</strong><span id="previewMeta"></span></div><button class="modal-close preview-close" data-close-modal aria-label="Close">×</button></div>
+      <div class="preview-body" id="previewBody"></div>
+      <div class="preview-footer"><button class="secondary-pill" id="previewDownload">↓ Download</button></div>
+    </div>
+  </div>
+
+  <input type="file" id="filePicker" multiple hidden>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <div class="loading-overlay" id="loadingOverlay" hidden><div class="loading-spinner"></div><strong id="loadingText">Connecting to Telegram…</strong><span>This may take a moment.</span></div>
+</body>
+</html>

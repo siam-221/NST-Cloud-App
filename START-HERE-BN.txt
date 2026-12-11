@@ -1,0 +1,38 @@
+NST CLOUD — ANDROID APP
+=======================
+
+এটি Android APK তৈরির সম্পূর্ণ source project। Windows desktop app বা public website নয়। APK-এর মধ্যে Android app shell, Python runtime, Flask backend এবং Telethon integration থাকবে। আলাদা hosting/VPS লাগবে না। তবে Telegram ব্যবহার করতে internet লাগবে।
+
+ANDROID REQUIREMENT
+- Android 8.0 (API 26) বা তার পরের সংস্করণ।
+
+TELEGRAM API ID / API HASH
+1. https://my.telegram.org খুলবে।
+2. নিজের Telegram account দিয়ে sign in করবে।
+3. API development tools এ গিয়ে নতুন application তৈরি করবে।
+4. App title: NST Cloud, Short name: nstcloud। Platform-এ Android অপশন থাকলে Android নির্বাচন করবে।
+5. পাওয়া api_id ও api_hash কপি করবে।
+6. NST Cloud চালু করে প্রথমবার API Settings-এ দুইটি তথ্য বসাবে। Android app-এ .env ফাইল edit করতে হবে না।
+7. API Hash, OTP code বা Telegram 2-Step Verification password কাউকে দেবে না।
+
+APK BUILD — GITHUB ACTIONS (সহজ পদ্ধতি)
+1. GitHub-এ নতুন repository তৈরি করবে।
+2. ZIP Extract করে NST-Cloud-Android ফোল্ডারের ভেতরের সব ফাইল repository root-এ upload করবে। Hidden .github ফোল্ডারসহ upload করতে হবে।
+3. GitHub repository-এর Actions tab খুলবে।
+4. “Build NST Cloud Android APK” workflow নির্বাচন করে “Run workflow” চাপবে।
+5. Build শেষ হলে workflow run-এর Artifacts থেকে NST-Cloud-Android-debug-apk ডাউনলোড করবে।
+6. Artifact ZIP extract করে app-debug.apk Android ফোনে install করবে।
+
+APK DETAILS
+- APK: app/build/outputs/apk/debug/app-debug.apk
+- এটি personal testing-এর debug-signed APK; Play Store release signature নয়।
+- GitHub Actions artifact ১৪ দিন রাখা হবে; APK নিজের কাছে save করে রাখবে।
+
+DATA / RECOVERY
+- মূল ফাইল Telegram Saved Messages-এ যাবে।
+- SQLite index ও encrypted settings ফোনের app-private storage-এ থাকবে।
+- Local data মুছে গেলে একই Telegram account-এ পুনরায় Login করে Cloud → Sync & recovery চালাবে। Recovery তখনই সম্ভব যখন NST Cloud-এর metadata ও Telegram messages Saved Messages-এ আছে।
+- Telegram থেকে কোনো message/file মুছে দিলে NST Cloud সেটি ফিরিয়ে আনতে পারবে না।
+
+BUILD STATUS
+এই source project-এর Python, JavaScript ও Android XML syntax check করা হয়েছে। এই কাজের environment-এ Android SDK/Gradle ছিল না, তাই এখানে APK compile বা phone test করা যায়নি। GitHub Actions workflow দিয়ে APK build করতে হবে।

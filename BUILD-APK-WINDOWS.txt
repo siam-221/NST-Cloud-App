@@ -1,0 +1,13 @@
+NST CLOUD ANDROID - BUILD NOTES
+
+This is an Android Studio project, not a Windows desktop app.
+
+1) Install Android Studio and SDK Platform 36.
+2) Install JDK 17.
+3) Install Python 3.11 and ensure it is available on PATH.
+4) Open this NST-Cloud-Android folder in Android Studio.
+5) Wait for Gradle Sync to finish.
+6) Build > Build Bundle(s) / APK(s) > Build APK(s).
+7) APK path: app\build\outputs\apk\debug\app-debug.apk
+
+Alternative: push the project to GitHub and run Actions > Build NST Cloud Android APK. Download artifact NST-Cloud-Android-debug-apk.
